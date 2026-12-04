@@ -34,6 +34,14 @@ Làm xong phần này trước khi bấm giờ, thời gian cài đặt không t
 
    Trên Windows, nếu `npm --version` báo không được chạy script, chạy `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` rồi thử lại.
 
+### Cài Kiro Crew
+
+Mỗi thành viên trong nhóm cài thêm [Kiro Crew](https://kiro.dev/crew/), workspace agent của Kiro có app desktop và web dashboard.
+
+1. Ở https://kiro.dev/crew/, chọn **Download Kiro Crew** và cài bản cho Windows, macOS hoặc Linux. App desktop đã kèm Kiro CLI. Trên Linux, app cần glibc 2.34 trở lên.
+2. Mở Kiro Crew và đăng nhập bằng đúng tài khoản Kiro ở trên. Kiro Crew dùng credit của gói Kiro đó, không tính phí riêng.
+3. Sau bước 3 bên dưới, thử mở thư mục `take-ownership` trong Kiro Crew và chạy một yêu cầu nhỏ để chắc mọi thứ hoạt động.
+
 ## 3. Clone repo này và thêm AgentWorks
 
 [AgentWorks](https://github.com/the-khiem7/AgentWorks) là một thư mục `.kiro/` gồm steering và quy tắc, giúp Kiro làm việc như một đội phát triển: hỏi, viết yêu cầu, lập kế hoạch, thiết kế rồi mới code, và lưu mọi tài liệu trong `agentworks-docs/`.

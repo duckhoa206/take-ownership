@@ -38,7 +38,7 @@ On first run the shop has the 10 devices in `seed/seed-products.json`, with phot
 
 ### Extras, if there's time
 
-Each one done correctly earns bonus points (see `README.md`):
+Each one done correctly earns bonus points:
 
 - Sort products by price or by battery.
 - The cart survives a browser refresh.

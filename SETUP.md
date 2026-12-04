@@ -34,6 +34,14 @@ Finish this before the start time; setup doesn't count toward the 90 minutes. On
 
    On Windows, if `npm --version` says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` and try again.
 
+### Install Kiro Crew
+
+Each team member also installs [Kiro Crew](https://kiro.dev/crew/), Kiro's agent workspace with a desktop app and a web dashboard.
+
+1. At https://kiro.dev/crew/, choose **Download Kiro Crew** and install it for Windows, macOS or Linux. The desktop app bundles the Kiro CLI. On Linux it needs glibc 2.34 or later.
+2. Open Kiro Crew and sign in with the same Kiro account as above. Kiro Crew uses that plan's credits; it isn't billed separately.
+3. After step 3 below, open the `take-ownership` folder in Kiro Crew and run a small request to check that everything works.
+
 ## 3. Clone this repo and add AgentWorks
 
 [AgentWorks](https://github.com/the-khiem7/AgentWorks) is a `.kiro/` folder of steering and rules that makes Kiro work through a request like a delivery team: it asks, specifies, plans and designs before it codes, and keeps every artifact in `agentworks-docs/`.

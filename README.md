@@ -24,12 +24,19 @@ Install the tools and Kiro, clone this repo and add AgentWorks, all before the s
 
 ## Rules
 
-1. The organizers record the start and end times. Only commits between them count.
-2. Build in your clone of this repo, with AgentWorks added as in [`SETUP.md`](SETUP.md). Don't edit `docs/` or `seed/`.
-3. Use Kiro with AgentWorks, and commit `.kiro/` and `agentworks-docs/`. `agentworks-docs/` must hold at least `requirements.md`, `execution-plan.md` and `audit.md`.
-4. Use the stack and the four commands in `docs/TECH_STACK.md`. Commit as you go: at least 5 commits during the session, spread over at least 45 minutes, no squashing.
-5. Write `SUBMISSION.md` at the repo root: the URL that opens the app, the extras you built, what isn't finished, and any extra setup step.
-6. Push to your **public** GitHub repo, then submit through the organizers' form: your name, email and repo link. If you submit more than once, the last one counts.
+1. Work in a team of at least 2 people. Each team builds in one repo, and one member submits the form for the team; list every member's name in `SUBMISSION.md`.
+2. The organizers record the start and end times. Only commits between them count.
+3. Build in your clone of this repo, with AgentWorks added as in [`SETUP.md`](SETUP.md). Don't edit `docs/` or `seed/`.
+4. Use Kiro with AgentWorks, and commit `.kiro/` and `agentworks-docs/`. `agentworks-docs/` must hold at least `requirements.md`, `execution-plan.md` and `audit.md`.
+5. Use the stack and the four commands in `docs/TECH_STACK.md`. Commit as you go: at least 5 commits during the session, spread over at least 45 minutes, no squashing.
+6. Write `SUBMISSION.md` at the repo root: the URL that opens the app, the extras you built, what isn't finished, and any extra setup step.
+7. Push to your **public** GitHub repo, then submit through the [organizers' form](https://docs.google.com/forms/d/e/1FAIpQLSc9nHcleXMuvne-1UfOLJXP7ECCPv_GO8MjmdObtv5CjUPy7Q/viewform): your name, email, repo link and the link to your LinkedIn post about the challenge. If you submit more than once, the last one counts.
+
+## Submit
+
+**Submission form:** https://docs.google.com/forms/d/e/1FAIpQLSc9nHcleXMuvne-1UfOLJXP7ECCPv_GO8MjmdObtv5CjUPy7Q/viewform
+
+Fill in your name, email, repo link and the link to your LinkedIn post about the challenge.
 
 ## Suggested approach: AgentWorks in 90 minutes
 
@@ -93,37 +100,6 @@ the extras built, what isn't finished, and any extra setup step.
 ```
 
 If time runs short, put success criteria 1, 3, 4 and 5 first.
-
-## Scoring
-
-**Required part: 100 points, pass at 60.**
-
-| Group | Points |
-|---|---|
-| Runs with `npm install`, `npm run dev`, `npm run seed` | 10 |
-| Store: photos, grade, battery, search, filters, product page | 25 |
-| Cart and checkout, with the money and stock rules right | 30 |
-| Admin: add and edit products, order list | 15 |
-| Data kept, tests pass, no console errors, interface follows the brand | 10 |
-| AgentWorks artifacts and commit history | 10 |
-
-If the app can't run, only the tests, the AgentWorks artifacts and the commits are scored, up to 13 points.
-
-**Extras: up to 20 bonus points.**
-
-| Feature | Points |
-|---|---|
-| Sort products by price or by battery | +2 |
-| The cart survives a browser refresh | +2 |
-| Checkout rejects an invalid phone number (must be exactly 10 digits starting with `0`) or an invalid email, with an error | +2 |
-| Delete a product in admin, with confirmation first | +2 |
-| Change an order's status in admin | +2 |
-| A cancelled order puts its items back in stock | +2 |
-| Customers look up their orders by phone number | +3 |
-| Admin overview: revenue, number of orders, devices running low | +3 |
-| A feature of your own that works | +2 |
-
-Total = required part + bonus. Passing depends on the required part only. On equal totals, a UI/UX score out of 10 (layout, feedback, errors and empty states, flow, trust), which isn't added to the total, decides; if that is also equal, the earlier last commit ranks higher.
 
 ## Credits
 

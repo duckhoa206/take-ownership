@@ -24,12 +24,19 @@ Cài công cụ và Kiro, clone repo này và thêm AgentWorks, tất cả trư�
 
 ## Quy định
 
-1. Ban tổ chức ghi giờ bắt đầu và giờ kết thúc. Chỉ commit trong khoảng đó được tính.
-2. Làm trong bản clone của repo này, có thêm AgentWorks như trong [`SETUP.vi.md`](SETUP.vi.md). Không sửa `docs/` và `seed/`.
-3. Dùng Kiro với AgentWorks, commit cả `.kiro/` và `agentworks-docs/`. Trong `agentworks-docs/` phải có ít nhất `requirements.md`, `execution-plan.md` và `audit.md`.
-4. Dùng đúng stack và bốn lệnh trong `docs/TECH_STACK.md`. Commit dần trong lúc làm: ít nhất 5 commit trong giờ thi, trải ra ít nhất 45 phút, không squash.
-5. Ghi `SUBMISSION.md` ở thư mục gốc: URL mở app, phần làm thêm đã làm, những gì chưa xong, và bước cài thêm nếu có.
-6. Push lên repo GitHub **public**, rồi nộp qua form của ban tổ chức: họ tên, email và link repo. Nộp lại nhiều lần thì lấy lần cuối.
+1. Thi theo nhóm, mỗi nhóm ít nhất 2 người. Mỗi nhóm làm chung một repo, một thành viên nộp form cho cả nhóm; ghi họ tên mọi thành viên trong `SUBMISSION.md`.
+2. Ban tổ chức ghi giờ bắt đầu và giờ kết thúc. Chỉ commit trong khoảng đó được tính.
+3. Làm trong bản clone của repo này, có thêm AgentWorks như trong [`SETUP.vi.md`](SETUP.vi.md). Không sửa `docs/` và `seed/`.
+4. Dùng Kiro với AgentWorks, commit cả `.kiro/` và `agentworks-docs/`. Trong `agentworks-docs/` phải có ít nhất `requirements.md`, `execution-plan.md` và `audit.md`.
+5. Dùng đúng stack và bốn lệnh trong `docs/TECH_STACK.md`. Commit dần trong lúc làm: ít nhất 5 commit trong giờ thi, trải ra ít nhất 45 phút, không squash.
+6. Ghi `SUBMISSION.md` ở thư mục gốc: URL mở app, phần làm thêm đã làm, những gì chưa xong, và bước cài thêm nếu có.
+7. Push lên repo GitHub **public**, rồi nộp qua [form của ban tổ chức](https://docs.google.com/forms/d/e/1FAIpQLSc9nHcleXMuvne-1UfOLJXP7ECCPv_GO8MjmdObtv5CjUPy7Q/viewform): họ tên, email, link repo và link bài đăng LinkedIn về thử thách. Nộp lại nhiều lần thì lấy lần cuối.
+
+## Nộp bài
+
+**Form nộp bài:** https://docs.google.com/forms/d/e/1FAIpQLSc9nHcleXMuvne-1UfOLJXP7ECCPv_GO8MjmdObtv5CjUPy7Q/viewform
+
+Điền họ tên, email, link repo và link bài đăng LinkedIn về thử thách.
 
 ## Cách làm gợi ý: AgentWorks trong 90 phút
 
@@ -93,37 +100,6 @@ những gì chưa xong, và bước cài thêm nếu có.
 ```
 
 Hết giờ mà chưa xong thì ưu tiên success criteria 1, 3, 4 và 5.
-
-## Điểm
-
-**Phần bắt buộc: 100 điểm, đạt từ 60.**
-
-| Nhóm | Điểm |
-|---|---|
-| Chạy được bằng `npm install`, `npm run dev`, `npm run seed` | 10 |
-| Cửa hàng: ảnh, hạng, % pin, tìm, lọc, chi tiết | 25 |
-| Giỏ hàng và thanh toán, đúng quy tắc tiền và tồn kho | 30 |
-| Quản trị: thêm, sửa sản phẩm, danh sách đơn | 15 |
-| Lưu trữ bền, test pass, không lỗi console, giao diện theo brand | 10 |
-| Tài liệu AgentWorks và lịch sử commit | 10 |
-
-Không chạy được app thì chỉ tính điểm test, tài liệu AgentWorks và commit, tối đa 13 điểm.
-
-**Làm thêm: thưởng tối đa 20 điểm.**
-
-| Tính năng | Điểm |
-|---|---|
-| Sắp xếp sản phẩm theo giá hoặc theo % pin | +2 |
-| Giỏ hàng còn nguyên sau khi refresh trình duyệt | +2 |
-| Báo lỗi khi nhập sai số điện thoại (phải đúng 10 chữ số, bắt đầu bằng `0`) hoặc sai email lúc thanh toán | +2 |
-| Xoá sản phẩm ở quản trị, có hỏi xác nhận trước | +2 |
-| Đổi trạng thái đơn ở quản trị | +2 |
-| Đơn chuyển sang Đã huỷ thì hoàn lại tồn kho | +2 |
-| Khách tra cứu đơn bằng số điện thoại | +3 |
-| Trang tổng quan quản trị: doanh thu, số đơn, máy sắp hết hàng | +3 |
-| Một tính năng tự đề xuất, chạy được | +2 |
-
-Tổng điểm = phần bắt buộc + thưởng. Đạt hay không chỉ xét phần bắt buộc. Bằng điểm thì xét điểm UI/UX trên thang 10 (bố cục, phản hồi khi thao tác, báo lỗi và trạng thái trống, luồng mua hàng, độ tin cậy), điểm này không cộng vào tổng; nếu vẫn bằng thì ai có commit cuối sớm hơn xếp trên.
 
 ## Bản quyền
 
