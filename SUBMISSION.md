@@ -22,7 +22,7 @@ http://localhost:5173/
 npm install     # Cài phụ thuộc frontend và backend
 npm run dev     # Khởi động frontend (5173) và backend (8000)
 npm run seed    # Khôi phục 10 sản phẩm mẫu, xóa toàn bộ đơn
-npm test        # Chạy 16 test: Vitest, pytest, Playwright
+npm test        # Chạy 30 test: Vitest, pytest, Playwright
 ```
 
 ## Tính năng đã hoàn thành
@@ -52,24 +52,21 @@ npm test        # Chạy 16 test: Vitest, pytest, Playwright
 
 ### Kiểm thử
 
-- [X] 6 test Vitest (API client, shipping threshold)
-- [X] 9 test pytest (shipping, stock, catalog, orders, concurrent)
-- [X] 1 test Playwright (đặt hàng end-to-end trên Chrome)
+- [X] 11 test Vitest (API client, giỏ hàng, phí ship)
+- [X] 18 test pytest (catalog, phí ship, tồn kho, định dạng liên hệ, tra cứu và vòng đời đơn)
+- [X] 1 test Playwright (giỏ qua reload, đặt, tra cứu và hủy đơn trên Chrome)
 
 ### Extras
 
 - [X] **Hiệu ứng parallax khi cuộn**: HeroSection có 3 layer chuyển động độc lập (background, ảnh sản phẩm, tag giá) tạo chiều sâu khi cuộn trang
 - [X] **Cuộn ngang theo cuộn dọc**: Dải thiết bị nổi bật trượt ngang theo tiến trình cuộn, có bố cục tĩnh khi bật giảm chuyển động
-
-## Extras chưa hoàn thành
-
-- [ ] Sắp xếp theo giá hoặc pin
-- [ ] Giỏ hàng lưu qua refresh (localStorage)
-- [ ] Kiểm tra định dạng số điện thoại (10 số, bắt đầu bằng 0) và email trên backend. Hiện checkout yêu cầu đủ thông tin và trình duyệt có kiểm tra email
-- [ ] Xóa sản phẩm trong admin
-- [ ] Đổi trạng thái đơn hàng (hủy → trả tồn)
-- [ ] Tra cứu đơn theo số điện thoại
-- [ ] Hoàn thiện tổng quan admin. Đã có đếm đơn và số sản phẩm còn/hết hàng, còn thiếu doanh thu và nhóm tồn kho từ 3 trở xuống
+- [X] Sắp xếp theo giá hoặc pin theo hai chiều
+- [X] Giữ giỏ hàng khi tải lại trang
+- [X] Kiểm tra số điện thoại gồm 10 số và bắt đầu bằng 0, cùng định dạng email ở checkout và backend
+- [X] Xóa sản phẩm khỏi danh mục sau khi xác nhận, giữ lịch sử đơn
+- [X] Đổi trạng thái đơn hàng, hoàn tồn khi hủy và kiểm tra lại tồn khi mở lại đơn
+- [X] Tra cứu mã, ngày và trạng thái đơn theo số điện thoại
+- [X] Tổng quan quản trị có doanh thu gồm phí ship của đơn chưa hủy, số đơn và danh sách sản phẩm tồn từ 3 trở xuống
 
 ## Cấu trúc file chính
 
@@ -92,6 +89,9 @@ frontend/src/
     CartDrawer.tsx        Giỏ hàng
     CheckoutModal.tsx     Form đặt hàng, xác nhận
     AdminDashboard.tsx    Quản trị sản phẩm & đơn
+    AdminOverview.tsx     Doanh thu, số đơn và tồn thấp
+    OrderLookup.tsx       Tra cứu đơn theo số điện thoại
+  data/cart.ts     Lưu giỏ trong trình duyệt
   utils/format.ts   formatVND, shipping fee
 
 e2e/checkout.spec.ts   Playwright test
