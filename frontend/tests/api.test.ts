@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { listOrders, listProducts, placeOrder, saveProduct } from '../src/api';
+import { deleteProduct, listOrders, listProducts, lookupOrders, placeOrder, saveProduct, updateOrderStatus } from '../src/api';
 import type { Product } from '../src/types';
 import { calculateShippingFee } from '../src/utils/format';
 
@@ -87,6 +87,43 @@ describe('backend adapter', () => {
 
     await expect(placeOrder([], customer)).rejects.toMatchObject({ status: 409, message: 'Chỉ còn 1 sản phẩm.' });
     await expect(placeOrder([], customer)).rejects.toMatchObject({ status: 422, message: 'Vui lòng kiểm tra lại thông tin đã nhập.' });
+  });
+
+  it('localizes checkout contact errors', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ detail: [{ loc: ['body', 'customer', 'phone'] }] }, { status: 422 }))
+      .mockResolvedValueOnce(Response.json({ detail: [{ loc: ['body', 'customer', 'email'] }] }, { status: 422 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(placeOrder([], customer)).rejects.toThrow('Nhập số điện thoại gồm 10 chữ số');
+    await expect(placeOrder([], customer)).rejects.toThrow('Nhập email hợp lệ');
+  });
+
+  it('looks up status by phone without placing the phone in the URL', async () => {
+    const order = { code: 'TO-2026-002', status: 'Cancelled', createdAt: '2026-12-05T10:00:00Z' };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json([order]));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(lookupOrders(customer.phone)).resolves.toEqual([{ ...order, status: 'Đã hủy' }]);
+    expect(fetchMock).toHaveBeenCalledWith('/api/orders/lookup', expect.objectContaining({
+      method: 'POST', body: JSON.stringify({ phone: customer.phone }),
+    }));
+  });
+
+  it('uses cancellation response stock and accepts deletion without a response body', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ order: { status: 'Cancelled' }, products: [charger] }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(updateOrderStatus('order-id', 'Đã hủy')).resolves.toEqual({
+      order: { status: 'Đã hủy' }, products: [charger],
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/orders/order-id/status', expect.objectContaining({
+      method: 'PATCH', body: JSON.stringify({ status: 'Cancelled' }),
+    }));
+    await expect(deleteProduct('d09')).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/products/d09', { method: 'DELETE' });
   });
 });
 
