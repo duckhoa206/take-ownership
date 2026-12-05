@@ -11,6 +11,7 @@ import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import OrderLookup from './components/OrderLookup';
 import ProductDetailModal from './components/ProductDetailModal';
+import StoreFooter from './components/StoreFooter';
 import { loadCart, persistCart, removeUnavailableItems } from './data/cart';
 import type { CartItem, CustomerInfo, Order, OrderStatus, Product } from './types';
 
@@ -223,6 +224,8 @@ export default function App() {
           onUpdateOrderStatus={persistOrderStatus}
         />
       )}
+
+      {activeView === 'store' && <StoreFooter />}
 
       <ProductDetailModal
         key={selectedProductId ?? 'closed'}
