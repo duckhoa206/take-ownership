@@ -1,6 +1,11 @@
 import type { CartItem, CustomerInfo, Order, OrderStatus, OrderSummary, Product } from './types';
 
 export type ProductInput = Omit<Product, 'id'>;
+export type StoreConfig = {
+  checkoutEnabled: boolean;
+  adminEnabled: boolean;
+  adminLoginRequired: boolean;
+};
 
 type ApiOrderStatus = 'New' | 'Shipping' | 'Completed' | 'Cancelled';
 type ApiOrder = Omit<Order, 'status'> & { status: ApiOrderStatus };
@@ -75,6 +80,10 @@ function translateOrder<T extends { status: ApiOrderStatus }>({ status, ...field
 
 export function listProducts(signal?: AbortSignal): Promise<Product[]> {
   return request('/products', { signal });
+}
+
+export function loadStoreConfig(signal?: AbortSignal): Promise<StoreConfig> {
+  return request('/store-config', { signal });
 }
 
 export function askCatalog(message: string, history: { question: string; reply: string }[]): Promise<{ reply: string; source: 'gemini' | 'catalog' }> {

@@ -2,6 +2,7 @@ node_modules/
 .venv/
 .env
 .env.*
+.vercel/
 __pycache__/
 *.db
 *.sqlite

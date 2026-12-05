@@ -10,7 +10,7 @@ interface CheckoutModalProps {
   completedOrder: Order | null;
   onClose: () => void;
   onSubmitOrder: (customer: CustomerInfo) => Promise<void>;
-  onOpenAdminOrders: () => void;
+  onOpenAdminOrders?: () => void;
 }
 
 export default function CheckoutModal({
@@ -171,14 +171,16 @@ export default function CheckoutModal({
               >
                 Tiếp tục xem sản phẩm
               </button>
-              <button
-                type="button"
-                onClick={onOpenAdminOrders}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#073B4C]/14 bg-white px-5 py-3 text-[14px] font-medium text-[#073B4C] transition-colors hover:bg-[#F8FAFB] cursor-pointer"
-              >
-                <ClipboardCheck className="h-4 w-4 text-[#466570]" />
-                Xem đơn trong Quản trị
-              </button>
+              {onOpenAdminOrders && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminOrders}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#073B4C]/14 bg-white px-5 py-3 text-[14px] font-medium text-[#073B4C] transition-colors hover:bg-[#F8FAFB] cursor-pointer"
+                >
+                  <ClipboardCheck className="h-4 w-4 text-[#466570]" />
+                  Xem đơn trong Quản trị
+                </button>
+              )}
             </div>
           </div>
         ) : (

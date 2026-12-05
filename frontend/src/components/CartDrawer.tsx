@@ -19,6 +19,7 @@ interface CartDrawerProps {
   isOpen: boolean;
   cart: CartItem[];
   products: Product[];
+  checkoutEnabled: boolean;
   onClose: () => void;
   onUpdateQuantity: (productId: string, nextQty: number) => void;
   onRemoveItem: (productId: string) => void;
@@ -29,6 +30,7 @@ export default function CartDrawer({
   isOpen,
   cart,
   products,
+  checkoutEnabled,
   onClose,
   onUpdateQuantity,
   onRemoveItem,
@@ -247,10 +249,10 @@ export default function CartDrawer({
             <button
               type="button"
               onClick={onProceedCheckout}
-              disabled={cartExceedsStock}
+              disabled={cartExceedsStock || !checkoutEnabled}
               className="mt-5 w-full rounded-xl bg-[#06D6A0] py-3.5 text-[15px] font-semibold text-[#073B4C] transition-colors hover:bg-[#05BE8E] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
-              Tiến hành đặt hàng
+              {checkoutEnabled ? 'Tiến hành đặt hàng' : 'Bản demo chưa mở đặt hàng'}
             </button>
           </div>
         )}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError, deleteProduct, listOrders, listProducts, placeOrder, saveProduct, updateOrderStatus } from './api';
-import type { ProductInput } from './api';
+import { ApiError, deleteProduct, listOrders, listProducts, loadStoreConfig, placeOrder, saveProduct, updateOrderStatus } from './api';
+import type { ProductInput, StoreConfig } from './api';
 import AdminDashboard from './components/AdminDashboard';
 import CartDrawer from './components/CartDrawer';
 import CatalogSection from './components/CatalogSection';
@@ -15,7 +15,10 @@ import { loadCart, persistCart, removeUnavailableItems } from './data/cart';
 import type { CartItem, CustomerInfo, Order, OrderStatus, Product } from './types';
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'store' | 'admin'>('store');
+  const [activeView, setActiveView] = useState<'store' | 'admin'>(() =>
+    window.location.pathname === '/quan-tri' ? 'admin' : 'store',
+  );
+  const [storeConfig, setStoreConfig] = useState<StoreConfig | null>(null);
   const [adminInitialTab, setAdminInitialTab] = useState<'products' | 'orders'>('products');
   const [products, setProducts] = useState<Product[] | null>(null);
   const [catalogError, setCatalogError] = useState(false);
@@ -36,8 +39,12 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    listProducts(controller.signal).then(
-      (items) => { if (!controller.signal.aborted) replaceCatalog(items); },
+    Promise.all([listProducts(controller.signal), loadStoreConfig(controller.signal)]).then(
+      ([items, config]) => {
+        if (controller.signal.aborted) return;
+        replaceCatalog(items);
+        setStoreConfig(config);
+      },
       () => { if (!controller.signal.aborted) setCatalogError(true); },
     );
     return () => controller.abort();
@@ -58,7 +65,7 @@ export default function App() {
     return () => controller.abort();
   }, [activeView, completedOrder?.id]);
 
-  if (!products) {
+  if (!products || !storeConfig) {
     return (
       <main className="mx-auto max-w-5xl px-6 py-16">
         {catalogError ? (
@@ -167,7 +174,13 @@ export default function App() {
       <Header
         activeView={activeView}
         cartCount={totalCartItems}
+        showAdmin={storeConfig.adminEnabled}
+        showOrderLookup={storeConfig.checkoutEnabled}
         onSwitchView={(view) => {
+          if (storeConfig.adminLoginRequired && view !== activeView) {
+            window.location.assign(view === 'admin' ? '/quan-tri' : '/');
+            return;
+          }
           if (view === 'admin') {
             openAdmin('products');
           } else {
@@ -181,6 +194,11 @@ export default function App() {
 
       {activeView === 'store' ? (
         <main>
+          {!storeConfig.checkoutEnabled && (
+            <p className="mx-auto max-w-6xl px-6 pt-4 text-sm text-[#466570]">
+              Bản demo hỗ trợ xem sản phẩm và chat. Tính năng đặt hàng chưa được bật.
+            </p>
+          )}
           {heroProduct && (
             <HeroSection
               heroProduct={heroProduct}
@@ -190,7 +208,7 @@ export default function App() {
           )}
           <FeaturedSection products={featuredProducts} onSelectProduct={selectProduct} />
           <CatalogSection products={products} onSelectProduct={selectProduct} />
-          <OrderLookup />
+          {storeConfig.checkoutEnabled && <OrderLookup />}
           <CatalogAssistant hidden={isCartOpen || isCheckoutOpen || selectedProduct !== null} />
         </main>
       ) : (
@@ -217,6 +235,7 @@ export default function App() {
         isOpen={isCartOpen}
         cart={cart}
         products={products}
+        checkoutEnabled={storeConfig.checkoutEnabled}
         onClose={() => setIsCartOpen(false)}
         onUpdateQuantity={updateCartQuantity}
         onRemoveItem={removeFromCart}
@@ -233,7 +252,7 @@ export default function App() {
         completedOrder={completedOrder}
         onClose={closeCheckout}
         onSubmitOrder={submitOrder}
-        onOpenAdminOrders={() => {
+        onOpenAdminOrders={storeConfig.adminLoginRequired ? undefined : () => {
           closeCheckout();
           openAdmin('orders');
         }}

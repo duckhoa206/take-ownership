@@ -3,6 +3,8 @@ import { LayoutDashboard, ShoppingBag, Store } from 'lucide-react';
 interface HeaderProps {
   activeView: 'store' | 'admin';
   cartCount: number;
+  showAdmin: boolean;
+  showOrderLookup: boolean;
   onSwitchView: (view: 'store' | 'admin') => void;
   onOpenCart: () => void;
   onNavigateSection: (sectionId: string) => void;
@@ -11,6 +13,8 @@ interface HeaderProps {
 export default function Header({
   activeView,
   cartCount,
+  showAdmin,
+  showOrderLookup,
   onSwitchView,
   onOpenCart,
   onNavigateSection,
@@ -54,19 +58,21 @@ export default function Header({
             >
               Tất cả sản phẩm
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection('order-lookup')}
-              className="text-[14px] font-medium text-[#466570] transition-colors hover:text-[#073B4C] cursor-pointer"
-            >
-              Tra cứu đơn hàng
-            </button>
+            {showOrderLookup && (
+              <button
+                type="button"
+                onClick={() => onNavigateSection('order-lookup')}
+                className="text-[14px] font-medium text-[#466570] transition-colors hover:text-[#073B4C] cursor-pointer"
+              >
+                Tra cứu đơn hàng
+              </button>
+            )}
           </nav>
         )}
 
         {/* Right actions */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          {activeView === 'store' ? (
+          {showAdmin && activeView === 'store' && (
             <button
               type="button"
               onClick={() => onSwitchView('admin')}
@@ -75,7 +81,8 @@ export default function Header({
               <LayoutDashboard className="h-4 w-4 text-[#466570]" />
               <span>Quản trị</span>
             </button>
-          ) : (
+          )}
+          {activeView === 'admin' && (
             <button
               type="button"
               onClick={() => onSwitchView('store')}
