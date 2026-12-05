@@ -31,7 +31,8 @@ export interface CustomerInfo {
   address: string;
 }
 
-export type OrderStatus = 'Mới đặt' | 'Đang giao' | 'Hoàn tất' | 'Đã hủy';
+export const ORDER_STATUSES = ['Mới đặt', 'Đang giao', 'Hoàn tất', 'Đã hủy'] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export interface OrderItem {
   productId: string;
@@ -52,3 +53,5 @@ export interface Order {
   status: OrderStatus;
   createdAt: string;
 }
+
+export type OrderSummary = Pick<Order, 'code' | 'status' | 'createdAt'>;

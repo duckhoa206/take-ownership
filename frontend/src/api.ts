@@ -1,9 +1,10 @@
-import type { CartItem, CustomerInfo, Order, OrderStatus, Product } from './types';
+import type { CartItem, CustomerInfo, Order, OrderStatus, OrderSummary, Product } from './types';
 
 export type ProductInput = Omit<Product, 'id'>;
 
 type ApiOrderStatus = 'New' | 'Shipping' | 'Completed' | 'Cancelled';
 type ApiOrder = Omit<Order, 'status'> & { status: ApiOrderStatus };
+type ApiOrderSummary = Omit<OrderSummary, 'status'> & { status: ApiOrderStatus };
 
 const orderStatuses: Record<ApiOrderStatus, OrderStatus> = {
   New: 'Mới đặt',
@@ -11,6 +12,24 @@ const orderStatuses: Record<ApiOrderStatus, OrderStatus> = {
   Completed: 'Hoàn tất',
   Cancelled: 'Đã hủy',
 };
+
+const apiStatuses: Record<OrderStatus, ApiOrderStatus> = {
+  'Mới đặt': 'New',
+  'Đang giao': 'Shipping',
+  'Hoàn tất': 'Completed',
+  'Đã hủy': 'Cancelled',
+};
+
+function validationMessage(detail: unknown): string {
+  if (Array.isArray(detail)) {
+    for (const error of detail) {
+      if (!Array.isArray(error?.loc) || error.loc[1] !== 'customer') continue;
+      if (error.loc[2] === 'phone') return 'Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng 0.';
+      if (error.loc[2] === 'email') return 'Nhập email hợp lệ, ví dụ ten@domain.com.';
+    }
+  }
+  return 'Vui lòng kiểm tra lại thông tin đã nhập.';
+}
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -33,15 +52,16 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const message = typeof body?.detail === 'string'
       ? body.detail
       : response.status === 422
-        ? 'Vui lòng kiểm tra lại thông tin đã nhập.'
+        ? validationMessage(body?.detail)
         : 'Máy chủ không xử lý được yêu cầu. Vui lòng thử lại.';
     throw new ApiError(message, response.status);
   }
 
+  if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
 
-function jsonRequest(method: 'POST' | 'PUT', data: unknown): RequestInit {
+function jsonRequest(method: 'POST' | 'PUT' | 'PATCH', data: unknown): RequestInit {
   return {
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -49,8 +69,8 @@ function jsonRequest(method: 'POST' | 'PUT', data: unknown): RequestInit {
   };
 }
 
-function translateOrder(order: ApiOrder): Order {
-  return { ...order, status: orderStatuses[order.status] };
+function translateOrder<T extends { status: ApiOrderStatus }>({ status, ...fields }: T) {
+  return { ...fields, status: orderStatuses[status] };
 }
 
 export function listProducts(signal?: AbortSignal): Promise<Product[]> {
@@ -63,9 +83,29 @@ export function saveProduct(product: ProductInput, id: string | null): Promise<P
     : request(`/products/${encodeURIComponent(id)}`, jsonRequest('PUT', product));
 }
 
+export function deleteProduct(id: string): Promise<void> {
+  return request(`/products/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
 export async function listOrders(signal?: AbortSignal): Promise<Order[]> {
   const orders = await request<ApiOrder[]>('/orders', { signal });
   return orders.map(translateOrder);
+}
+
+export async function lookupOrders(phone: string): Promise<OrderSummary[]> {
+  const orders = await request<ApiOrderSummary[]>('/orders/lookup', jsonRequest('POST', { phone }));
+  return orders.map(translateOrder);
+}
+
+export async function updateOrderStatus(id: string, status: OrderStatus): Promise<{
+  order: Order;
+  products: Product[];
+}> {
+  const result = await request<{ order: ApiOrder; products: Product[] }>(
+    `/orders/${encodeURIComponent(id)}/status`,
+    jsonRequest('PATCH', { status: apiStatuses[status] }),
+  );
+  return { order: translateOrder(result.order), products: result.products };
 }
 
 export async function placeOrder(cart: CartItem[], customer: CustomerInfo): Promise<{

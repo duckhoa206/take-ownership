@@ -54,6 +54,13 @@ export default function Header({
             >
               Tất cả sản phẩm
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigateSection('order-lookup')}
+              className="text-[14px] font-medium text-[#466570] transition-colors hover:text-[#073B4C] cursor-pointer"
+            >
+              Tra cứu đơn hàng
+            </button>
           </nav>
         )}
 

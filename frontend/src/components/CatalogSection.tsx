@@ -13,6 +13,15 @@ interface CatalogSectionProps {
   onSelectProduct: (product: Product) => void;
 }
 
+const sortOptions = {
+  default: 'Mặc định',
+  'price-asc': 'Giá thấp đến cao',
+  'price-desc': 'Giá cao đến thấp',
+  'battery-asc': 'Pin thấp đến cao',
+  'battery-desc': 'Pin cao đến thấp',
+} as const;
+type SortOrder = keyof typeof sortOptions;
+
 export default function CatalogSection({
   products,
   onSelectProduct,
@@ -24,10 +33,11 @@ export default function CatalogSection({
   const [selectedGrade, setSelectedGrade] = useState<ProductGrade | 'Tất cả'>(
     'Tất cả',
   );
+  const [sortOrder, setSortOrder] = useState<SortOrder>('default');
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
-    return products.filter((item) => {
+    const matches = products.filter((item) => {
       const matchesName = item.name.toLowerCase().includes(normalizedQuery);
       const matchesCategory =
         selectedCategory === 'Tất cả' || item.category === selectedCategory;
@@ -35,7 +45,18 @@ export default function CatalogSection({
         selectedGrade === 'Tất cả' || item.grade === selectedGrade;
       return matchesName && matchesCategory && matchesGrade;
     });
-  }, [products, searchQuery, selectedCategory, selectedGrade]);
+    if (sortOrder === 'default') return matches;
+
+    const field = sortOrder.startsWith('price') ? 'price' : 'battery';
+    const direction = sortOrder.endsWith('asc') ? 1 : -1;
+    return matches.sort((first, second) => {
+      const left = first[field];
+      const right = second[field];
+      if (left === null) return right === null ? 0 : 1;
+      if (right === null) return -1;
+      return direction * (left - right);
+    });
+  }, [products, searchQuery, selectedCategory, selectedGrade, sortOrder]);
 
   const hasActiveFilter =
     searchQuery.trim() !== '' ||
@@ -46,6 +67,7 @@ export default function CatalogSection({
     setSearchQuery('');
     setSelectedCategory('Tất cả');
     setSelectedGrade('Tất cả');
+    setSortOrder('default');
   };
 
   return (
@@ -58,11 +80,23 @@ export default function CatalogSection({
         <h2 className="text-[32px] font-semibold tracking-[-0.025em] text-[#073B4C] lg:text-[38px]">
           Tất cả sản phẩm
         </h2>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <span aria-live="polite" className="font-mono text-[13px] font-medium text-[#466570]">
             Hiển thị {filteredProducts.length} / {products.length} sản phẩm
           </span>
-          {hasActiveFilter && (
+          <label className="flex items-center gap-2 text-[13px] font-medium text-[#466570]">
+            Sắp xếp
+            <select
+              value={sortOrder}
+              onChange={(event) => setSortOrder(event.target.value as SortOrder)}
+              className="rounded-lg border border-[#073B4C]/12 bg-white px-3 py-1.5 text-[#073B4C]"
+            >
+              {Object.entries(sortOptions).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          {(hasActiveFilter || sortOrder !== 'default') && (
             <button
               type="button"
               onClick={resetFilters}

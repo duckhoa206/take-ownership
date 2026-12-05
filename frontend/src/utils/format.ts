@@ -10,7 +10,7 @@ const orderDate = new Intl.DateTimeFormat('vi-VN', {
   minute: '2-digit',
 });
 
-export function formatVND(amount: number): string {
+export function formatVND(amount: number | bigint): string {
   return `${currencyAmount.format(amount)} ₫`;
 }
 

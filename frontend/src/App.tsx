@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ApiError, listOrders, listProducts, placeOrder, saveProduct } from './api';
+import { useCallback, useEffect, useState } from 'react';
+import { ApiError, deleteProduct, listOrders, listProducts, placeOrder, saveProduct, updateOrderStatus } from './api';
 import type { ProductInput } from './api';
 import AdminDashboard from './components/AdminDashboard';
 import CartDrawer from './components/CartDrawer';
@@ -8,8 +8,10 @@ import CheckoutModal from './components/CheckoutModal';
 import FeaturedSection from './components/FeaturedSection';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
+import OrderLookup from './components/OrderLookup';
 import ProductDetailModal from './components/ProductDetailModal';
-import type { CartItem, CustomerInfo, Order, Product } from './types';
+import { loadCart, persistCart, removeUnavailableItems } from './data/cart';
+import type { CartItem, CustomerInfo, Order, OrderStatus, Product } from './types';
 
 export default function App() {
   const [activeView, setActiveView] = useState<'store' | 'admin'>('store');
@@ -18,20 +20,27 @@ export default function App() {
   const [catalogError, setCatalogError] = useState(false);
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [ordersError, setOrdersError] = useState('');
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(loadCart);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
 
+  const replaceCatalog = useCallback((items: Product[]) => {
+    setProducts(items);
+    setCart((current) => removeUnavailableItems(current, items));
+  }, []);
+
+  useEffect(() => { persistCart(cart); }, [cart]);
+
   useEffect(() => {
     const controller = new AbortController();
     listProducts(controller.signal).then(
-      (items) => { if (!controller.signal.aborted) setProducts(items); },
+      (items) => { if (!controller.signal.aborted) replaceCatalog(items); },
       () => { if (!controller.signal.aborted) setCatalogError(true); },
     );
     return () => controller.abort();
-  }, []);
+  }, [replaceCatalog]);
 
   useEffect(() => {
     if (activeView !== 'admin') return;
@@ -104,8 +113,12 @@ export default function App() {
     }
 
     const product = products.find((item) => item.id === productId);
-    if (!product || quantity > product.stock) return;
-    setCart((current) => current.map((item) => item.productId === productId ? { ...item, quantity } : item));
+    if (!product) return;
+    setCart((current) => current.map((item) =>
+      item.productId === productId && (quantity <= product.stock || quantity < item.quantity)
+        ? { ...item, quantity }
+        : item,
+    ));
   };
 
   const closeCheckout = () => {
@@ -122,7 +135,7 @@ export default function App() {
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         const current = await listProducts().catch(() => null);
-        if (current) setProducts(current);
+        if (current) replaceCatalog(current);
       }
       throw error;
     }
@@ -134,6 +147,18 @@ export default function App() {
       if (!current) return current;
       return id === null ? [...current, product] : current.map((item) => item.id === id ? product : item);
     });
+  };
+
+  const persistProductDeletion = async (productId: string) => {
+    await deleteProduct(productId);
+    setProducts((current) => current?.filter((product) => product.id !== productId) ?? null);
+    removeFromCart(productId);
+  };
+
+  const persistOrderStatus = async (orderId: string, status: OrderStatus) => {
+    const result = await updateOrderStatus(orderId, status);
+    replaceCatalog(result.products);
+    setOrders((current) => current?.map((order) => order.id === orderId ? result.order : order) ?? current);
   };
 
   return (
@@ -164,6 +189,7 @@ export default function App() {
           )}
           <FeaturedSection products={featuredProducts} onSelectProduct={selectProduct} />
           <CatalogSection products={products} onSelectProduct={selectProduct} />
+          <OrderLookup />
         </main>
       ) : (
         <AdminDashboard
@@ -173,6 +199,8 @@ export default function App() {
           orders={orders}
           ordersError={ordersError}
           onSaveProduct={persistProduct}
+          onDeleteProduct={persistProductDeletion}
+          onUpdateOrderStatus={persistOrderStatus}
         />
       )}
 

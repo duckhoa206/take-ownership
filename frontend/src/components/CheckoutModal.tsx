@@ -73,25 +73,29 @@ export default function CheckoutModal({
     e.preventDefault();
     if (submitting.current) return;
 
-    if (
-      !form.fullName.trim() ||
-      !form.phone.trim() ||
-      !form.email.trim() ||
-      !form.address.trim()
-    ) {
+    const customer = {
+      fullName: form.fullName.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      address: form.address.trim(),
+    };
+    if (Object.values(customer).some((value) => !value)) {
       setError('Vui lòng điền đầy đủ họ tên, số điện thoại, email và địa chỉ.');
+      return;
+    }
+    if (!/^0[0-9]{9}$/.test(customer.phone)) {
+      setError('Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng 0.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(customer.email)) {
+      setError('Nhập email hợp lệ, ví dụ ten@domain.com.');
       return;
     }
     submitting.current = true;
     setIsSubmitting(true);
     setError('');
     try {
-      await onSubmitOrder({
-        fullName: form.fullName.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        address: form.address.trim(),
-      });
+      await onSubmitOrder(customer);
       setForm({ fullName: '', phone: '', email: '', address: '' });
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Không thể đặt hàng. Vui lòng thử lại.');
@@ -182,6 +186,7 @@ export default function CheckoutModal({
           <div className="grid grid-cols-1 md:grid-cols-12">
             <form
               onSubmit={handleSubmit}
+              noValidate
               aria-busy={isSubmitting}
               className="p-6 sm:p-8 md:col-span-7"
             >
@@ -220,12 +225,13 @@ export default function CheckoutModal({
                     <input
                       id="checkout-phone"
                       type="tel"
+                      inputMode="numeric"
                       required
                       value={form.phone}
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, phone: e.target.value }))
                       }
-                      placeholder="0901 234 567"
+                      placeholder="0901234567"
                       className="w-full rounded-xl border border-[#073B4C]/15 bg-[#F8FAFB] px-3.5 py-2.5 text-[14px] text-[#073B4C] placeholder:text-[#7D969F] focus:border-[#06D6A0] focus:bg-white focus:outline-none"
                     />
                   </div>

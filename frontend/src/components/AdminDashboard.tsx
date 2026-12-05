@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   ClipboardList,
+  LayoutDashboard,
   Package,
   Pencil,
   Plus,
   Star,
+  Trash2,
   X,
 } from 'lucide-react';
 import {
@@ -22,7 +24,9 @@ import type {
   ProductCategory,
   ProductGrade,
 } from '../types';
+import { ORDER_STATUSES } from '../types';
 import { formatOrderDate, formatVND } from '../utils/format';
+import AdminOverview from './AdminOverview';
 
 interface AdminDashboardProps {
   initialTab?: 'products' | 'orders';
@@ -30,6 +34,8 @@ interface AdminDashboardProps {
   orders: Order[] | null;
   ordersError: string;
   onSaveProduct: (product: ProductInput, id: string | null) => Promise<void>;
+  onDeleteProduct: (id: string) => Promise<void>;
+  onUpdateOrderStatus: (id: string, status: OrderStatus) => Promise<void>;
 }
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
@@ -85,13 +91,17 @@ export default function AdminDashboard({
   orders,
   ordersError,
   onSaveProduct,
+  onDeleteProduct,
+  onUpdateOrderStatus,
 }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState<'products' | 'orders'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'overview'>(initialTab);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductFormState>(createEmptyForm);
   const [formError, setFormError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
   const saving = useRef(false);
   const closeForm = useCallback(() => {
     if (!saving.current) setIsFormOpen(false);
@@ -111,6 +121,32 @@ export default function AdminDashboard({
     setForm(createEmptyForm());
     setFormError('');
     setIsFormOpen(true);
+  };
+
+  const handleDeleteProduct = async (product: Product) => {
+    if (pendingAction || !window.confirm(`Xóa ${product.name} khỏi danh mục? Đơn hàng đã tạo sẽ được giữ lại.`)) return;
+    setPendingAction(product.id);
+    setActionError('');
+    try {
+      await onDeleteProduct(product.id);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Không thể xóa sản phẩm.');
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
+  const handleStatusChange = async (order: Order, status: OrderStatus) => {
+    if (pendingAction || order.status === status) return;
+    setPendingAction(order.id);
+    setActionError('');
+    try {
+      await onUpdateOrderStatus(order.id, status);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Không thể cập nhật trạng thái đơn.');
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   const openEditForm = (product: Product) => {
@@ -187,7 +223,7 @@ export default function AdminDashboard({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-[#073B4C]/10 bg-white p-1.5">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#073B4C]/10 bg-white p-1.5">
           <button
             type="button"
             onClick={() => setActiveTab('products')}
@@ -220,10 +256,26 @@ export default function AdminDashboard({
               </span>
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[14px] font-semibold transition-colors cursor-pointer ${
+              activeTab === 'overview'
+                ? 'bg-[#073B4C] text-white'
+                : 'text-[#466570] hover:text-[#073B4C]'
+            }`}
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            Tổng quan
+          </button>
         </div>
       </div>
 
-      {activeTab === 'products' ? (
+      {actionError && <p role="alert" className="mb-5 rounded-xl bg-[#FDECEB] px-4 py-3 text-sm text-[#9A2B26]">{actionError}</p>}
+
+      {activeTab === 'overview' ? (
+        <AdminOverview products={products} orders={orders} ordersError={ordersError} />
+      ) : activeTab === 'products' ? (
         <section>
           {/* Products Top Bar */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -251,6 +303,7 @@ export default function AdminDashboard({
             <button
               type="button"
               onClick={openCreateForm}
+              disabled={pendingAction !== null}
               className="inline-flex items-center gap-2 rounded-xl bg-[#06D6A0] px-5 py-3 text-[14px] font-semibold text-[#073B4C] transition-colors hover:bg-[#05BE8E] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
@@ -339,14 +392,25 @@ export default function AdminDashboard({
                             <span className="text-[12px] text-[#7D969F]">Không</span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5 text-right">
+                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => openEditForm(product)}
+                            disabled={pendingAction !== null}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-[#073B4C]/12 bg-white px-3 py-1.5 text-[13px] font-medium text-[#073B4C] transition-colors hover:border-[#073B4C]/30 hover:bg-[#F0F4F5] cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Sửa
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteProduct(product)}
+                            disabled={pendingAction !== null}
+                            aria-label={`Xóa sản phẩm ${product.name}`}
+                            className="ml-2 inline-flex items-center gap-1.5 rounded-lg border border-[#9A2B26]/20 bg-white px-3 py-1.5 text-[13px] font-medium text-[#9A2B26] hover:bg-[#FDECEB] disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            {pendingAction === product.id ? 'Đang xóa…' : 'Xóa'}
                           </button>
                         </td>
                       </tr>
@@ -422,13 +486,17 @@ export default function AdminDashboard({
                         {formatVND(order.total)}
                       </td>
                       <td className="px-5 py-4">
-                        <span
-                          className={`inline-flex rounded-lg border px-2.5 py-1 text-[13px] font-semibold ${
-                            STATUS_STYLES[order.status]
-                          }`}
+                        <select
+                          aria-label={`Trạng thái ${order.code}`}
+                          value={order.status}
+                          disabled={pendingAction !== null}
+                          onChange={(event) => void handleStatusChange(order, event.target.value as OrderStatus)}
+                          className={`rounded-lg border px-2.5 py-1 text-[13px] font-semibold ${STATUS_STYLES[order.status]}`}
                         >
-                          {order.status}
-                        </span>
+                          {ORDER_STATUSES.map((status) => (
+                            <option key={status} value={status}>{status}</option>
+                          ))}
+                        </select>
                       </td>
                     </tr>
                   ))}
