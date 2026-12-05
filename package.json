@@ -10,7 +10,8 @@
     "dev": "uv run --locked python -m backend.dev",
     "seed": "uv run --locked python -m backend.seed",
     "typecheck": "npm run typecheck --workspace frontend",
-    "build": "npm run build --workspace frontend"
+    "build": "npm run build --workspace frontend",
+    "test": "npm test --workspace frontend && uv run --locked python -m pytest && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0"
