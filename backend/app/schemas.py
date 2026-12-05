@@ -77,3 +77,16 @@ class OrderLookupInput(RequestBody):
 
 class OrderStatusInput(RequestBody):
     status: OrderStatus
+
+
+ChatMessage = Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class ChatTurn(RequestBody):
+    question: ChatMessage
+    reply: Annotated[str, Field(min_length=1, max_length=3000)]
+
+
+class ChatInput(RequestBody):
+    message: ChatMessage
+    history: Annotated[list[ChatTurn], Field(max_length=4)] = Field(default_factory=list)

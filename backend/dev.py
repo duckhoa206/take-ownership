@@ -12,6 +12,7 @@ from urllib.request import ProxyHandler, build_opener
 
 
 ROOT = Path(__file__).resolve().parent.parent
+BACKEND_ENV_FILE = ROOT / "backend" / ".env"
 HOST = "127.0.0.1"
 
 
@@ -38,7 +39,9 @@ def main() -> int:
     if args.port == args.api_port or not all(1 <= port <= 65535 for port in (args.port, args.api_port)):
         parser.error("Frontend and API need two different ports in 1–65535.")
     api_url = f"http://{HOST}:{args.api_port}"
-    env = dict(os.environ, TAKE_OWNERSHIP_API_URL=api_url)
+    frontend_env = dict(os.environ, TAKE_OWNERSHIP_API_URL=api_url)
+    frontend_env.pop("GEMINI_API_KEY", None)
+    frontend_env.pop("GEMINI_MODEL", None)
 
     stop_requested = False
 
@@ -56,16 +59,19 @@ def main() -> int:
             else:
                 probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             probe.bind((HOST, args.api_port))
-        processes.append(subprocess.Popen([
+        api_command = [
             sys.executable, "-m", "uvicorn", "backend.app.main:app",
             "--host", HOST, "--port", str(args.api_port),
-        ], cwd=ROOT))
+        ]
+        if BACKEND_ENV_FILE.is_file():
+            api_command.extend(["--env-file", str(BACKEND_ENV_FILE)])
+        processes.append(subprocess.Popen(api_command, cwd=ROOT))
         if not wait_for_api(processes[0], api_url, lambda: stop_requested):
             return 0
         processes.append(subprocess.Popen([
             "node", str(ROOT / "node_modules" / "vite" / "bin" / "vite.js"),
             "--host", HOST, "--port", str(args.port), "--strictPort",
-        ], cwd=ROOT / "frontend", env=env))
+        ], cwd=ROOT / "frontend", env=frontend_env))
 
         while not stop_requested:
             for process in processes:

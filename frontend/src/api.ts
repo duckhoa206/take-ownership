@@ -77,6 +77,10 @@ export function listProducts(signal?: AbortSignal): Promise<Product[]> {
   return request('/products', { signal });
 }
 
+export function askCatalog(message: string, history: { question: string; reply: string }[]): Promise<{ reply: string; source: 'gemini' | 'catalog' }> {
+  return request('/chat', jsonRequest('POST', { message, history }));
+}
+
 export function saveProduct(product: ProductInput, id: string | null): Promise<Product> {
   return id === null
     ? request('/products', jsonRequest('POST', product))

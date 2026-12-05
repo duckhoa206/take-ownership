@@ -8,6 +8,13 @@ English version: [`README.md`](README.md). Các tài liệu trong `docs/` và `.
 
 ## Trong repo này
 
+### Chạy trợ lý tư vấn
+
+Chạy `npm run dev` từ thư mục gốc rồi bấm **Tư vấn sản phẩm**. Trợ lý dùng
+danh mục hiện tại để trả lời về shop, sản phẩm và đặt hàng ngay cả khi chạy offline.
+
+### Tài liệu và dữ liệu
+
 | Đường dẫn | Nội dung |
 |---|---|
 | [`docs/requirements.md`](docs/requirements.md) | Yêu cầu: vấn đề, sản phẩm cần xây, quy tắc, tiêu chí thành công |

@@ -4,6 +4,7 @@ import type { ProductInput } from './api';
 import AdminDashboard from './components/AdminDashboard';
 import CartDrawer from './components/CartDrawer';
 import CatalogSection from './components/CatalogSection';
+import CatalogAssistant from './components/CatalogAssistant';
 import CheckoutModal from './components/CheckoutModal';
 import FeaturedSection from './components/FeaturedSection';
 import Header from './components/Header';
@@ -190,6 +191,7 @@ export default function App() {
           <FeaturedSection products={featuredProducts} onSelectProduct={selectProduct} />
           <CatalogSection products={products} onSelectProduct={selectProduct} />
           <OrderLookup />
+          <CatalogAssistant hidden={isCartOpen || isCheckoutOpen || selectedProduct !== null} />
         </main>
       ) : (
         <AdminDashboard

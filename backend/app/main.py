@@ -4,9 +4,9 @@ from pathlib import Path
 from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import shop
+from . import assistant, shop
 from .database import SEED_IMAGES, initialize_database, make_engine
-from .schemas import OrderInput, OrderLookupInput, OrderStatusInput, ProductInput
+from .schemas import ChatInput, OrderInput, OrderLookupInput, OrderStatusInput, ProductInput
 
 
 def create_app(database_path: str | Path | None = None) -> FastAPI:
@@ -26,6 +26,10 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
     @app.get("/api/products")
     def list_products() -> list[dict]:
         return shop.list_products(engine)
+
+    @app.post("/api/chat")
+    def ask_assistant(request: ChatInput) -> dict[str, str]:
+        return assistant.answer(request.message, shop.list_products(engine), request.history)
 
     @app.post("/api/products", status_code=201)
     def create_product(product: ProductInput) -> dict:
