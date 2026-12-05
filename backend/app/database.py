@@ -36,6 +36,11 @@ products = Table(
     Column("description", Text, nullable=False),
 )
 
+deleted_products = Table(
+    "deleted_products", metadata,
+    Column("product_id", ForeignKey("products.id"), primary_key=True),
+)
+
 orders = Table(
     "orders", metadata,
     Column("sequence", Integer, primary_key=True),
@@ -108,6 +113,7 @@ def reset_database(engine: Engine) -> None:
         _create_tables(connection)
         connection.execute(delete(order_items))
         connection.execute(delete(orders))
+        connection.execute(delete(deleted_products))
         connection.execute(delete(products))
         _insert_seed(connection)
         _mark_seeded(connection)

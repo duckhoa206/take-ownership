@@ -1,12 +1,12 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import shop
 from .database import SEED_IMAGES, initialize_database, make_engine
-from .schemas import OrderInput, ProductInput
+from .schemas import OrderInput, OrderLookupInput, OrderStatusInput, ProductInput
 
 
 def create_app(database_path: str | Path | None = None) -> FastAPI:
@@ -35,6 +35,11 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
     def update_product(product_id: str, product: ProductInput) -> dict:
         return shop.update_product(engine, product_id, product)
 
+    @app.delete("/api/products/{product_id}", status_code=204)
+    def delete_product(product_id: str) -> Response:
+        shop.delete_product(engine, product_id)
+        return Response(status_code=204)
+
     @app.get("/api/orders")
     def list_orders() -> list[dict]:
         return shop.list_orders(engine)
@@ -42,6 +47,14 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/orders", status_code=201)
     def place_order(request: OrderInput) -> dict:
         return shop.place_order(engine, request)
+
+    @app.post("/api/orders/lookup")
+    def lookup_orders(request: OrderLookupInput) -> list[dict]:
+        return shop.lookup_orders(engine, request.phone)
+
+    @app.patch("/api/orders/{order_id}/status")
+    def update_order_status(order_id: str, request: OrderStatusInput) -> dict:
+        return shop.update_order_status(engine, order_id, request.status)
 
     return app
 

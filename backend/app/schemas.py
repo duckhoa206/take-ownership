@@ -9,6 +9,14 @@ RequiredText = Annotated[str, Field(min_length=1)]
 PositiveInt = Annotated[int, Field(strict=True, ge=1, le=MAX_SAFE_INTEGER)]
 Stock = Annotated[int, Field(strict=True, ge=0, le=MAX_SAFE_INTEGER)]
 Battery = Annotated[int, Field(strict=True, ge=0, le=100)]
+Phone = Annotated[str, Field(pattern=r"^0[0-9]{9}$")]
+EMAIL_PART = r"[A-Za-z0-9!#$%&'*+/=?^_\x60{|}~-]+"
+DOMAIN_LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+Email = Annotated[str, Field(
+    max_length=254,
+    pattern=rf"^{EMAIL_PART}(?:\.{EMAIL_PART})*@{DOMAIN_LABEL}(?:\.{DOMAIN_LABEL})+$",
+)]
+OrderStatus = Literal["New", "Shipping", "Completed", "Cancelled"]
 
 
 class RequestBody(BaseModel):
@@ -48,8 +56,8 @@ class ProductInput(RequestBody):
 
 class CustomerInput(RequestBody):
     full_name: RequiredText = Field(alias="fullName")
-    phone: RequiredText
-    email: RequiredText
+    phone: Phone
+    email: Email
     address: RequiredText
 
 
@@ -61,3 +69,11 @@ class CartItemInput(RequestBody):
 class OrderInput(RequestBody):
     cart: Annotated[list[CartItemInput], Field(min_length=1)]
     customer: CustomerInput
+
+
+class OrderLookupInput(RequestBody):
+    phone: RequiredText
+
+
+class OrderStatusInput(RequestBody):
+    status: OrderStatus

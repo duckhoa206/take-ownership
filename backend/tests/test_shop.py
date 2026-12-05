@@ -124,10 +124,102 @@ def test_create_edit_and_reset_shop(tmp_path):
         assert updated.status_code == 200, updated.text
         assert products_by_id(client)[product_id]["battery"] == 91
         assert place_order(client, [{"productId": "d09", "quantity": 1}]).status_code == 201
+        assert client.delete("/api/products/d03").status_code == 204
 
     subprocess.run([sys.executable, "-m", "backend.seed"], cwd=ROOT,
                    env={**os.environ, "TAKE_OWNERSHIP_DB": str(database)}, check=True)
     with TestClient(create_app(database)) as client:
         assert len(products_by_id(client)) == 10
+        assert products_by_id(client)["d03"]["stock"] == 0
         assert products_by_id(client)["d09"]["stock"] == 30
         assert client.get("/api/orders").json() == []
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("phone", "1234567890"),
+    ("phone", "090123456"),
+    ("phone", "0901 234 567"),
+    ("email", "khoa@example"),
+    ("email", "khoa@a..vn"),
+])
+def test_invalid_contact_formats_do_not_create_an_order(client, field, value):
+    result = place_order(client, [{"productId": "d09", "quantity": 2}], {**CUSTOMER, field: value})
+    assert result.status_code == 422
+    assert result.json()["detail"][0]["loc"] == ["body", "customer", field]
+    assert products_by_id(client)["d09"]["stock"] == 30
+    assert client.get("/api/orders").json() == []
+
+
+def test_lookup_selects_one_phone_and_keeps_customer_details_private(client):
+    cart = [{"productId": "d09", "quantity": 1}]
+    first = place_order(client, cart).json()["order"]
+    other = place_order(client, cart, {**CUSTOMER, "phone": "0912345678"}).json()["order"]
+    last = place_order(client, cart, {**CUSTOMER, "email": "khoa+test@sub.example.test"}).json()["order"]
+
+    result = client.post("/api/orders/lookup", json={"phone": f' {CUSTOMER["phone"]} '})
+    assert result.status_code == 200
+    summary_keys = ("code", "status", "createdAt")
+    assert result.json() == [{key: order[key] for key in summary_keys} for order in (last, first)]
+    assert client.post("/api/orders/lookup", json={"phone": other["customer"]["phone"]}).json()[0]["code"] == other["code"]
+    assert client.post("/api/orders/lookup", json={"phone": "0999999999"}).json() == []
+
+
+def test_concurrent_cancellations_restore_stock_once(client):
+    result = place_order(client, [{"productId": "d09", "quantity": 2}])
+    order = result.json()["order"]
+    url = f'/api/orders/{order["id"]}/status'
+    assert client.patch(url, json={"status": "Shipping"}).json()["order"]["status"] == "Shipping"
+    assert products_by_id(client)["d09"]["stock"] == 28
+    ready = Barrier(2, timeout=5)
+
+    def cancel():
+        ready.wait()
+        return client.patch(url, json={"status": "Cancelled"})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = pool.submit(cancel), pool.submit(cancel)
+        for response in (first.result(), second.result()):
+            assert response.status_code == 200, response.text
+            assert response.json()["order"]["status"] == "Cancelled"
+    assert products_by_id(client)["d09"]["stock"] == 30
+    assert client.post("/api/orders/lookup", json={"phone": CUSTOMER["phone"]}).json()[0]["status"] == "Cancelled"
+
+    reopened = client.patch(url, json={"status": "New"})
+    assert reopened.status_code == 200, reopened.text
+    assert reopened.json()["order"]["total"] == order["total"]
+    assert products_by_id(client)["d09"]["stock"] == 28
+
+
+def test_reopening_rolls_back_if_another_item_is_no_longer_available(client):
+    cart = [{"productId": "d01", "quantity": 1}, {"productId": "d09", "quantity": 2}]
+    order_id = place_order(client, cart).json()["order"]["id"]
+    url = f"/api/orders/{order_id}/status"
+    assert client.patch(url, json={"status": "Cancelled"}).status_code == 200
+    product = products_by_id(client)["d09"]
+    product.pop("id")
+    assert client.put("/api/products/d09", json={**product, "stock": 1}).status_code == 200
+    stock_before = products_by_id(client)
+
+    assert client.patch(url, json={"status": "New"}).status_code == 409
+    assert products_by_id(client) == stock_before
+    assert client.get("/api/orders").json()[0]["status"] == "Cancelled"
+
+
+def test_deleted_product_stays_hidden_after_restart_and_keeps_order_history(tmp_path):
+    database = tmp_path / "shop.sqlite"
+    cart = [{"productId": "d09", "quantity": 2}]
+    with TestClient(create_app(database)) as client:
+        order = place_order(client, cart).json()["order"]
+        assert client.delete("/api/products/d09").status_code == 204
+        assert "d09" not in products_by_id(client)
+        assert place_order(client, cart).status_code == 409
+
+    with TestClient(create_app(database)) as client:
+        assert "d09" not in products_by_id(client)
+        assert client.get("/api/orders").json() == [order]
+        url = f'/api/orders/{order["id"]}/status'
+        cancelled = client.patch(url, json={"status": "Cancelled"})
+        assert cancelled.status_code == 200, cancelled.text
+        assert cancelled.json()["order"]["items"] == order["items"]
+        assert "d09" not in products_by_id(client)
+        assert client.patch(url, json={"status": "New"}).status_code == 409
