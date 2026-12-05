@@ -8,15 +8,15 @@ Take Ownership is a shop that sells refurbished laptops, phones and tablets. In 
 
 ## What's in this repo
 
-| Path | What it holds |
-|---|---|
-| [`docs/requirements.md`](docs/requirements.md) | The requirements: the problem, what to build, the rules, the success criteria |
-| [`docs/TECH_STACK.md`](docs/TECH_STACK.md) | The required stack and the four `npm` commands |
-| [`docs/BRAND.md`](docs/BRAND.md) | Take Ownership's colors, fonts and tone |
-| [`seed/seed-products.json`](seed/seed-products.json) | 10 sample devices, used as they are |
-| [`seed/images/`](seed/images/) | The device photos and their credits in `CREDITS.md` |
-| [`SETUP.md`](SETUP.md) | Setup before the clock starts: tools, Kiro, cloning and AgentWorks |
-| [`.kiro/steering/`](.kiro/steering/) | Ready-made steering: `product.md`, `tech.md`, `structure.md`. Use them as they are, or edit them |
+| Path                                                  | What it holds                                                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [`docs/requirements.md`](docs/requirements.md)       | The requirements: the problem, what to build, the rules, the success criteria                          |
+| [`docs/TECH_STACK.md`](docs/TECH_STACK.md)           | The required stack and the four `npm` commands                                                       |
+| [`docs/BRAND.md`](docs/BRAND.md)                     | Take Ownership's colors, fonts and tone                                                                |
+| [`seed/seed-products.json`](seed/seed-products.json) | 10 sample devices, used as they are                                                                    |
+| [`seed/images/`](seed/images/)                       | The device photos and their credits in `CREDITS.md`                                                  |
+| [`SETUP.md`](SETUP.md)                               | Setup before the clock starts: tools, Kiro, cloning and AgentWorks                                     |
+| [`.kiro/steering/`](.kiro/steering/)                 | Ready-made steering: `product.md`, `tech.md`, `structure.md`. Use them as they are, or edit them |
 
 ## Before the clock starts
 
@@ -30,7 +30,7 @@ Install the tools and Kiro, clone this repo and add AgentWorks, all before the s
 4. Use Kiro with AgentWorks, and commit `.kiro/` and `agentworks-docs/`. `agentworks-docs/` must hold at least `requirements.md`, `execution-plan.md` and `audit.md`.
 5. Use the stack and the four commands in `docs/TECH_STACK.md`. Commit as you go: at least 5 commits during the session, spread over at least 45 minutes, no squashing.
 6. Write `SUBMISSION.md` at the repo root: the URL that opens the app, the extras you built, what isn't finished, and any extra setup step.
-7. Push to your **public** GitHub repo, then submit through the [organizers' form](https://docs.google.com/forms/d/e/1FAIpQLSc9nHcleXMuvne-1UfOLJXP7ECCPv_GO8MjmdObtv5CjUPy7Q/viewform): your name, email, repo link and the link to your LinkedIn post about the challenge. If you submit more than once, the last one counts.
+7. Push to your **public** GitHub repo, then submit through the [organizers&#39; form](https://docs.google.com/forms/d/e/1FAIpQLSc9nHcleXMuvne-1UfOLJXP7ECCPv_GO8MjmdObtv5CjUPy7Q/viewform): your name, email, repo link and the link to your LinkedIn post about the challenge. If you submit more than once, the last one counts.
 
 ## Submit
 
@@ -42,13 +42,13 @@ Fill in your name, email, repo link and the link to your LinkedIn post about the
 
 AgentWorks runs two phases, **Define** and **Deliver**, and waits for your approval after each stage. To fit in 90 minutes, keep it lean and answer quickly.
 
-| Minutes | AgentWorks stages | You | Commit |
-|---|---|---|---|
-| 0 - 15 | Workspace Scan, Requirements Analysis, Delivery Planning | Answer its questions with a letter, choose **Lean**, leave addons off, skip optional stages. Check that `requirements.md` and `execution-plan.md` exist | `Define: requirements and plan` |
-| 15 - 25 | Solution Design or Functional Design, if it proposes one | Check the data model and API fit `docs/TECH_STACK.md` | `Define: design` |
-| 25 - 70 | Implementation | Approve the plan, then let it build: store, cart, checkout, then admin | `Build: <what you finished>` after each working part |
-| 70 - 82 | Build and Verify | Run `npm test`, try the app against the success criteria | `Test: <what you fixed>` |
-| 82 - 90 | | Extras if there's time, `SUBMISSION.md`, push | `Deploy: submission` |
+| Minutes | AgentWorks stages                                        | You                                                                                                                                                               | Commit                                                 |
+| ------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 0 - 15  | Workspace Scan, Requirements Analysis, Delivery Planning | Answer its questions with a letter, choose **Lean**, leave addons off, skip optional stages. Check that `requirements.md` and `execution-plan.md` exist | `Define: requirements and plan`                      |
+| 15 - 25 | Solution Design or Functional Design, if it proposes one | Check the data model and API fit `docs/TECH_STACK.md`                                                                                                           | `Define: design`                                     |
+| 25 - 70 | Implementation                                           | Approve the plan, then let it build: store, cart, checkout, then admin                                                                                            | `Build: <what you finished>` after each working part |
+| 70 - 82 | Build and Verify                                         | Run `npm test`, try the app against the success criteria                                                                                                        | `Test: <what you fixed>`                             |
+| 82 - 90 |                                                          | Extras if there's time, `SUBMISSION.md`, push                                                                                                                   | `Deploy: submission`                                 |
 
 ### Suggested prompts
 

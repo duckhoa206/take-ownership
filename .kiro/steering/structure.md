@@ -1,7 +1,6 @@
 ---
 inclusion: always
 ---
-
 # Structure
 
 ```
