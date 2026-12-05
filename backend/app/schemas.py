@@ -1,0 +1,63 @@
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .database import CATEGORY_SLUGS, IMAGE_URL_PREFIX, SEED_IMAGE_PATHS
+
+MAX_SAFE_INTEGER = 2**53 - 1
+RequiredText = Annotated[str, Field(min_length=1)]
+PositiveInt = Annotated[int, Field(strict=True, ge=1, le=MAX_SAFE_INTEGER)]
+Stock = Annotated[int, Field(strict=True, ge=0, le=MAX_SAFE_INTEGER)]
+Battery = Annotated[int, Field(strict=True, ge=0, le=100)]
+
+
+class RequestBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class ProductInput(RequestBody):
+    name: RequiredText
+    category: Literal["Laptop", "Điện thoại", "Máy tính bảng", "Phụ kiện"]
+    grade: Literal["A", "B", "C", "Parts"]
+    price: PositiveInt
+    battery: Battery | None = None
+    stock: Stock
+    image: str = ""
+    featured: bool = False
+    description: str = ""
+
+    @model_validator(mode="after")
+    def validate_battery_and_image(self) -> Self:
+        if self.category == "Phụ kiện" and self.battery is not None:
+            raise ValueError("Phụ kiện không có thông tin pin.")
+        if self.category != "Phụ kiện" and self.battery is None:
+            raise ValueError("Nhập phần trăm pin từ 0 đến 100 cho thiết bị.")
+        if self.image and (
+            not self.image.startswith(IMAGE_URL_PREFIX)
+            or self.image.removeprefix(IMAGE_URL_PREFIX) not in SEED_IMAGE_PATHS
+        ):
+            raise ValueError("Chọn một ảnh trong danh sách ảnh mẫu.")
+        return self
+
+    def as_record(self) -> dict:
+        return self.model_dump() | {
+            "category": CATEGORY_SLUGS[self.category],
+            "image": self.image.removeprefix(IMAGE_URL_PREFIX),
+        }
+
+
+class CustomerInput(RequestBody):
+    full_name: RequiredText = Field(alias="fullName")
+    phone: RequiredText
+    email: RequiredText
+    address: RequiredText
+
+
+class CartItemInput(RequestBody):
+    product_id: RequiredText = Field(alias="productId")
+    quantity: PositiveInt
+
+
+class OrderInput(RequestBody):
+    cart: Annotated[list[CartItemInput], Field(min_length=1)]
+    customer: CustomerInput
