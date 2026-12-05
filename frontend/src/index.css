@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-canvas: #F0F4F5;
+  --color-midnight: #073B4C;
+  --color-midnight-muted: #466570;
+  --color-seagreen: #06D6A0;
+  --color-seagreen-hover: #05BE8E;
+  --color-surface: #FFFFFF;
+  --color-border-subtle: #D9E4E8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F0F4F5;
+    color: #073B4C;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F0F4F5;
+    color: #073B4C;
+    overflow-x: clip;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "take-ownership",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": ["frontend"],
+  "scripts": {
+    "postinstall": "uv sync --locked",
+    "dev": "uv run --locked python -m backend.dev",
+    "seed": "uv run --locked python -m backend.seed",
+    "typecheck": "npm run typecheck --workspace frontend",
+    "build": "npm run build --workspace frontend"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
